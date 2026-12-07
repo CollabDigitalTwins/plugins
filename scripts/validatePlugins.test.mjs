@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { checkPlugin, checkVersionBump, compareVersions, findDuplicateSlugs, findForbiddenTrackedFiles } from './validatePlugins.mjs'
+import { checkMedia, checkPlugin, checkVersionBump, compareVersions, findDuplicateSlugs, findForbiddenTrackedFiles } from './validatePlugins.mjs'
 
 const PATH = 'plugins/live-data/example'
 
@@ -137,6 +137,10 @@ describe('checkVersionBump', () => {
     assert.deepEqual(checkVersionBump(PATH, { slug: 'example', version: '1.2.0' }, previous, [`${PATH}/README.md`]), [])
   })
 
+  it('lets a media-only change keep its version', () => {
+    assert.deepEqual(checkVersionBump(PATH, { slug: 'example', version: '1.2.0' }, previous, [`${PATH}/media/preview.webp`]), [])
+  })
+
   it('needs nothing for a new plugin', () => {
     assert.deepEqual(checkVersionBump(PATH, { slug: 'example', version: '0.1.0' }, undefined, [`${PATH}/src/index.ts`]), [])
   })
@@ -171,5 +175,27 @@ describe('findForbiddenTrackedFiles', () => {
     ])
     assert.equal(errors.length, 4)
     assert.ok(!errors.some(error => error.includes('.env.example')))
+  })
+})
+
+describe('checkMedia', () => {
+  const MiB = 1024 * 1024
+
+  it('accepts a small preview and clip', () => {
+    assert.deepEqual(checkMedia([{ name: 'preview.webp', bytes: 0.9 * MiB }, { name: 'teaser.mp4', bytes: 1.5 * MiB }]), [])
+  })
+
+  it('refuses an image over 1 MiB and a video over 2 MiB', () => {
+    assert.equal(checkMedia([{ name: 'preview.gif', bytes: 1.2 * MiB }]).length, 1)
+    assert.equal(checkMedia([{ name: 'teaser.mp4', bytes: 2.5 * MiB }]).length, 1)
+  })
+
+  it('refuses more than 3 MiB in total', () => {
+    const errors = checkMedia([{ name: 'a.mp4', bytes: 1.8 * MiB }, { name: 'b.mp4', bytes: 1.8 * MiB }])
+    assert.ok(errors.some((error) => error.includes('per plugin')))
+  })
+
+  it('refuses a format the README and gallery cannot show', () => {
+    assert.equal(checkMedia([{ name: 'demo.mov', bytes: 10 }]).length, 1)
   })
 })

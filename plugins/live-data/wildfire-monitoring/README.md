@@ -1,4 +1,8 @@
+<a href="https://collabdt.org"><img src="https://github.com/collabdt/docs/raw/main/static/img/cdt-logo.svg" alt="Collab Digital Twins" height="48" /></a>
+
 # Wildfire Monitoring
+
+<img src="media/preview.webp" width="640" alt="Wildfire Monitoring: live Canadian wildfires on the CDT map" />
 
 Live wildfires across Canada from the Canadian Interagency Forest Fire Centre (CIFFC), with optional raster overlays for wildfire smoke, fire perimeters and the Fire Weather Index.
 

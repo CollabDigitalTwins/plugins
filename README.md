@@ -17,6 +17,7 @@
 
   <br />
 
+  <a href="#plugins"><img src="https://img.shields.io/badge/plugins-2-d4673a?style=flat-square" alt="2 plugins" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square" alt="AGPL-3.0-or-later" /></a>
   <a href="https://github.com/CollabDigitalTwins/plugins/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/CollabDigitalTwins/plugins/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
   <a href="https://www.npmjs.com/package/@collabdt/core"><img src="https://img.shields.io/npm/v/@collabdt/core?style=flat-square&color=orange&label=%40collabdt%2Fcore" alt="@collabdt/core version" /></a>
@@ -27,6 +28,21 @@
   <hr />
   <br />
 </div>
+
+<div align="center">
+
+<!-- plugins-gallery:start -->
+<table>
+<tr>
+<td align="center" width="25%"><a href="plugins/live-data/airplanes"><img src="assets/gallery/airplanes-dd4c033f.webp" width="160" alt="Airplanes" /></a><br /><sub><b>Airplanes</b></sub></td>
+<td align="center" width="25%"><a href="plugins/live-data/wildfire-monitoring"><img src="assets/gallery/wildfire-monitoring-58f1532b.webp" width="160" alt="Wildfire Monitoring" /></a><br /><sub><b>Wildfire Monitoring</b></sub></td>
+</tr>
+</table>
+<!-- plugins-gallery:end -->
+
+</div>
+
+---
 
 ## What is this?
 
@@ -48,35 +64,46 @@ Plugins are grouped by category. Each category is a folder under `plugins/`.
 
 Real-time feeds on the map: transit, flights, sensors and hazards.
 
-| Plugin | What it does |
-|---|---|
-| [Wildfire Monitoring](plugins/live-data/wildfire-monitoring) | Active wildfires across Canada (CIFFC), with smoke, fire perimeter and Fire Weather Index overlays (ECCC, NRCan) |
+<!-- plugins:live-data:start -->
+| Preview | Plugin | What it does |
+|---|---|---|
+| <a href="plugins/live-data/airplanes"><img src="plugins/live-data/airplanes/media/preview.webp" width="240" alt="Airplanes" /></a> | [Airplanes](plugins/live-data/airplanes) | Live aircraft worldwide (OpenSky Network): filter by country and altitude, follow a flight track, and show airports by size or find one by code |
+| <a href="plugins/live-data/wildfire-monitoring"><img src="plugins/live-data/wildfire-monitoring/media/preview.webp" width="240" alt="Wildfire Monitoring" /></a> | [Wildfire Monitoring](plugins/live-data/wildfire-monitoring) | Active wildfires across Canada (CIFFC), with smoke, fire perimeter and Fire Weather Index overlays (ECCC, NRCan) |
+<!-- plugins:live-data:end -->
 
 ### Planning
 
 City and asset data turned into evidence for decisions, from permits to what-if scenarios.
 
+<!-- plugins:planning:start -->
 _No plugins yet._
+<!-- plugins:planning:end -->
 
 ### Simulations
 
 Scenarios played out on the twin: floods, outages, spills and emergencies.
 
+<!-- plugins:simulations:start -->
 _No plugins yet._
+<!-- plugins:simulations:end -->
 
 ### Facility management
 
 Running buildings day to day: spaces, assets and maintenance.
 
+<!-- plugins:facility-management:start -->
 _No plugins yet._
+<!-- plugins:facility-management:end -->
 
 ### Utilities
 
 General-purpose tools for the map and the BIM viewer.
 
+<!-- plugins:utilities:start -->
 _No plugins yet._
+<!-- plugins:utilities:end -->
 
-Add a row under the plugin's category when you add one.
+The gallery at the top and these tables are written from each plugin's manifest after a merge to `main`, so you don't need to edit them. A plugin's preview is its `media/preview.webp` (see [Show your plugin](#show-your-plugin)), and a plugin without one gets a tile with its name. Maintainers can reword a description in its row, and the next update keeps the new wording.
 
 ---
 
@@ -97,6 +124,7 @@ Plugins run with the same privileges as the platform, so each path ends with a p
 plugins/                          (this repository)
 ├── package.json                  npm run build | validate | check
 ├── scripts/                      build, validation and CI helpers
+├── assets/gallery/               README gallery tiles, written by npm run readme
 ├── plugins/
 │   ├── live-data/                real-time feeds, sensors, transit, IoT
 │   ├── utilities/                general-purpose viewer and map tools
@@ -116,6 +144,7 @@ plugins/<category>/<plugin>/
 ├── package-lock.json             committed: CI installs with npm ci
 ├── tsup.config.ts                pluginPreset() from @collabdt/plugin-kit
 ├── src/                          source
+├── media/                        optional preview image and short clip (see Show your plugin)
 ├── dist/index.js                 the built bundle (gitignored)
 └── README.md                     what it does, configuration, data sources
 ```
@@ -198,7 +227,7 @@ npm run build
 
 [`create-cdt-plugin`](https://www.npmjs.com/package/create-cdt-plugin) writes a manifest, an entry point, a working component and the build setup through [`@collabdt/plugin-kit`](https://www.npmjs.com/package/@collabdt/plugin-kit). Its preset bundles your plugin into the single file the platform serves, and **fails the build if you import a library the platform does not provide**, such as a second copy of React or three.js. Every prompt has a flag, e.g. `npx create-cdt-plugin --name "Room Inventory" --surface map.tools --yes`.
 
-Then set `"category"` in `manifest.json` and `"license": "AGPL-3.0-or-later"` in `package.json`, write the plugin's README, test it on a CDT instance, run `npm run check` from the repository root, and open a pull request.
+Then set `"category"` in `manifest.json` and `"license": "AGPL-3.0-or-later"` in `package.json`, write the plugin's README, add a [preview](#show-your-plugin), test it on a CDT instance, run `npm run check` from the repository root, and open a pull request.
 
 The manifest fields CDT reads:
 
@@ -215,6 +244,27 @@ The manifest fields CDT reads:
 | `configSchema` | no | Settings an administrator can change without touching code |
 | `messages` | no | Translations by locale (`en` required if present; `fr`, `es` welcome), folded under `plugins.<slug>` |
 
+### Show your plugin
+
+A short clip of your plugin in use helps people find it and understand it at a glance. **Please add one.** Plugins with a preview can also be featured in the [plugin gallery on collabdt.org](https://collabdt.org).
+
+Put the files in a `media/` folder next to the manifest:
+
+| File | What it is | Limit |
+|---|---|---|
+| `media/preview.webp` | Animated preview shown in the [plugin tables](#plugins) and at the top of your README. `.gif`, `.png` or `.jpg` also work | 1 MiB |
+| `media/teaser.mp4` | Optional silent clip of up to about 12 seconds, used by the website gallery | 2 MiB |
+| `media/poster.jpg` | Optional still frame for the clip | 1 MiB |
+
+Keep it small: at most 3 MiB per plugin, checked by CI, because every clone of this repository downloads it. A 640 px wide, 10 fps preview made from a 12-second clip usually comes in under 1 MiB:
+
+```bash
+ffmpeg -i clip.mp4 -t 12 -vf "fps=10,scale=640:-2:flags=lanczos" -c:v libwebp_anim -q:v 55 -loop 0 -an media/preview.webp
+ffmpeg -i clip.mp4 -t 12 -vf "scale=854:-2" -c:v libx264 -crf 30 -preset slow -an -movflags +faststart media/teaser.mp4
+```
+
+Show the plugin with public data only: no personal data, private buildings or credentials on screen. Adding or changing media doesn't need a version bump.
+
 Learn more:
 
 - [Create your first plugin](https://docs.collabdt.org/docs/plugins/create-your-first-plugin)
@@ -230,7 +280,7 @@ Every pull request runs these checks. `npm run check` runs the same validation a
 
 | Check | What it enforces |
 |---|---|
-| **Validate** | Manifest rules the platform enforces (slug, semver, `hostApi`, known capabilities), unique slugs, category matching its folder, `package.json` matching the manifest, a README and `package-lock.json`, the plugin-kit preset, SPDX headers on source files, no committed `dist/`, `node_modules/` or `.env`, and **a version bump for every changed plugin** |
+| **Validate** | Manifest rules the platform enforces (slug, semver, `hostApi`, known capabilities), unique slugs, category matching its folder, `package.json` matching the manifest, a README and `package-lock.json`, the plugin-kit preset, SPDX headers on source files, no committed `dist/`, `node_modules/` or `.env`, `media/` within its [size limits](#show-your-plugin), and **a version bump for every changed plugin** |
 | **Build** | For each changed plugin: `npm ci` with install scripts disabled, a type-check, the build (including the import guard), its tests if it has any, and the 5 MiB bundle limit |
 | **Secret scan** | [TruffleHog](https://github.com/trufflesecurity/trufflehog) over the pull request's commits |
 | **No AI attribution** | Commits credit people, not AI assistants |
@@ -243,7 +293,7 @@ Passing CI is required, but it is not a security review. Maintainers still read 
 ## Versioning and publishing
 
 - Versions follow [semver](https://semver.org): patch for fixes, minor for new features, major when a change breaks existing settings or removes something an administrator relied on.
-- Bump `version` in **both** `manifest.json` and `package.json` in the same pull request as the change. README-only changes keep their version.
+- Bump `version` in **both** `manifest.json` and `package.json` in the same pull request as the change. Changes to the README or `media/` only keep their version.
 - Published versions are **immutable**. A fix is always a new version.
 - Only maintainers publish to the CDT registry, and only from merged code. Once a version is published, platform admins can share it with organizations and pin an organization to a version.
 

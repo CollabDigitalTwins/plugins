@@ -1,4 +1,8 @@
+<a href="https://collabdt.org"><img src="https://github.com/collabdt/docs/raw/main/static/img/cdt-logo.svg" alt="Collab Digital Twins" height="48" /></a>
+
 # Airplanes
+
+<img src="media/preview.webp" width="640" alt="Airplanes: live aircraft and flight tracks on the CDT map" />
 
 Live aircraft worldwide from the [OpenSky Network](https://opensky-network.org/), with flight
 tracks and airports worldwide or per country. A plugin for the CDT platform contributing to

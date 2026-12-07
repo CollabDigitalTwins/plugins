@@ -20,7 +20,10 @@ const FOREIGN_LOCKFILES =['yarn.lock', 'pnpm-lock.yaml', 'bun.lockb', 'bun.lock'
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/
 const SPDX_HEADER = /SPDX-License-Identifier:/
 const SPDX_SEARCH_LINES = 5
-const DOCS_ONLY = /\.md$/i
+const DOCS_ONLY = /\.md$|\/media\//i
+const MiB = 1024 * 1024
+const MEDIA_LIMITS = { image: MiB, video: 2 * MiB, total: 3 * MiB }
+const MEDIA_KINDS = { webp: 'image', gif: 'image', png: 'image', jpg: 'image', jpeg: 'image', mp4: 'video', webm: 'video' }
 const FORBIDDEN_TRACKED = [
   { pattern: /(^|\/)node_modules\//, reason: 'dependencies are installed, never committed' },
   { pattern: /(^|\/)dist\//, reason: 'build output is never committed' },
@@ -126,12 +129,27 @@ function checkFiles(files, tsupConfig, sourcesWithoutSpdx) {
   return errors
 }
 
+const formatMiB = (bytes) => `${(bytes / MiB).toFixed(1)} MiB`
+
+/** Preview images and short clips under media/, small enough for a git clone and the collabdt.org gallery. */
+export function checkMedia(media) {
+  const errors = []
+  for (const { name, bytes } of media) {
+    const kind = MEDIA_KINDS[name.split('.').pop().toLowerCase()]
+    if (!kind) errors.push(`media/${name}: use ${Object.keys(MEDIA_KINDS).join(', ')}`)
+    else if (bytes > MEDIA_LIMITS[kind]) errors.push(`media/${name} is ${formatMiB(bytes)}; ${kind}s are limited to ${formatMiB(MEDIA_LIMITS[kind])}`)
+  }
+  const total = media.reduce((sum, { bytes }) => sum + bytes, 0)
+  if (total > MEDIA_LIMITS.total) errors.push(`media/ holds ${formatMiB(total)}; the limit per plugin is ${formatMiB(MEDIA_LIMITS.total)}`)
+  return errors
+}
+
 /** Every rule one plugin folder must pass; `plugin` is plain data so this stays pure. */
-export function checkPlugin({ path, manifest, pkg, lockfile, files, tsupConfig, sourcesWithoutSpdx }) {
+export function checkPlugin({ path, manifest, pkg, lockfile, files, tsupConfig, sourcesWithoutSpdx, media = [] }) {
   const segments = path.split('/')
   const errors = []
   if (segments.length < 3 || segments.length > 4) errors.push('a plugin sits at plugins/<category>/<plugin> or one project folder deep, never deeper')
-  errors.push(...checkManifest(manifest, segments), ...checkPackage(pkg, manifest), ...checkFiles(files, tsupConfig, sourcesWithoutSpdx), ...checkLockfile(lockfile))
+  errors.push(...checkManifest(manifest, segments), ...checkPackage(pkg, manifest), ...checkFiles(files, tsupConfig, sourcesWithoutSpdx), ...checkLockfile(lockfile), ...checkMedia(media))
   return errors.map((error) => `${path}: ${error}`)
 }
 
@@ -166,6 +184,14 @@ function sourceFiles(dir) {
     .map((entry) => join(entry.parentPath, entry.name))
 }
 
+function mediaFiles(dir) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .map((file) => ({ name: repoPath(file).slice(repoPath(dir).length + 1), bytes: statSync(file).size }))
+}
+
 function hasSpdxHeader(file) {
   return readFileSync(file, 'utf8').split('\n', SPDX_SEARCH_LINES).some((line) => SPDX_HEADER.test(line))
 }
@@ -181,6 +207,7 @@ function readPlugin(dir) {
     lockfile: readJson(join(dir, 'package-lock.json')),
     files: new Set(readdirSync(dir)),
     tsupConfig: existsSync(tsupPath) ? readFileSync(tsupPath, 'utf8') : null,
+    media: mediaFiles(join(dir, 'media')),
     sourcesWithoutSpdx: sourceFiles(join(dir, 'src')).filter((file) => !hasSpdxHeader(file)).map((file) => repoPath(file).slice(path.length + 1)),
   }
 }
