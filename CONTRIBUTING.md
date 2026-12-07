@@ -53,6 +53,12 @@ These protect the people who turn plugins on. A pull request that breaks one wil
 17. **Commits credit people.** You are welcome to use an AI assistant, but no commit may list one as author or co-author (`Co-authored-by:` trailers, "Generated with" footers). Mention it in the pull request description instead.
 18. **Only contribute code you have the right to contribute.** Code copied from elsewhere must be AGPL-compatible, and you credit the source.
 
+### Content
+
+19. **Keep it appropriate for everyone.** Names, descriptions, on-screen text, sample data, images and clips are suitable for a public, professional audience: nothing offensive, hateful, sexual, violent, discriminatory or harassing, and no advertising. The [Code of Conduct](CODE_OF_CONDUCT.md) applies to everything in a pull request.
+20. **Media you have the right to share.** You recorded it yourself or its licence allows it, it shows public data only, and no one in it can be identified without their consent.
+21. **Maintainers decide.** Every pull request needs a maintainer's approval to merge, and maintainers may decline, edit or remove any content, or close a pull request without further review.
+
 ---
 
 ## Step by step
@@ -115,7 +121,11 @@ With `PLUGINS_DEV="true"` on your instance, refresh the browser to pick up each 
 
 ### 5. Document
 
-The plugin's `README.md` covers: what it does, the capabilities it registers, its configuration, every data source (provider, endpoint, refresh rate, terms), and how to build it. [`wildfire-monitoring`](plugins/live-data/wildfire-monitoring/README.md) is a good model. Add your plugin to the table in the root [README](README.md#plugins).
+The plugin's `README.md` covers: what it does, the capabilities it registers, its configuration, every data source (provider, endpoint, refresh rate, terms), and how to build it. [`wildfire-monitoring`](plugins/live-data/wildfire-monitoring/README.md) is a good model.
+
+**Show it in action.** Add a short animated preview as `media/preview.webp` and put it at the top of your README. People decide whether to try a plugin from a few seconds of it running, and plugins with a preview can be featured in the [plugin gallery on collabdt.org](https://collabdt.org). Keep it small: images up to 1 MiB, an optional `media/teaser.mp4` up to 2 MiB, and 3 MiB per plugin in total. CI checks these limits. [Show your plugin](README.md#show-your-plugin) has the ffmpeg commands to make both files. Show public data only.
+
+You don't need to edit the plugin tables in the root [README](README.md#plugins). They are written from the manifests after your pull request is merged, along with your preview.
 
 ### 6. Version
 
@@ -126,7 +136,7 @@ A new plugin starts at `0.1.0`. When you change an existing one, bump `version` 
 | A fix that changes no behaviour a user relies on | patch: `1.2.0 → 1.2.1` |
 | A new feature, option, translation or capability | minor: `1.2.0 → 1.3.0` |
 | Removes or renames a setting, capability or behaviour administrators rely on | major: `1.2.0 → 2.0.0` |
-| README or other Markdown only | none |
+| README, other Markdown or `media/` only | none |
 
 CI fails a pull request that changes a plugin's code without bumping its version.
 
@@ -180,17 +190,18 @@ Stuck anyway? Comment on the pull request with the link to the failed run, and a
 
 ### 9. Review
 
-A maintainer reviews every line. Expect questions about network calls, data terms and cleanup. Push fixes as new commits; we squash on merge. If your pull request has gone quiet, a polite ping on it is welcome.
+A maintainer reviews every line, image and clip, and nothing merges without a maintainer's approval. Expect questions about network calls, data terms and cleanup. Push fixes as new commits; we squash on merge. If your pull request has gone quiet, a polite ping on it is welcome.
 
 ### 10. After the merge
 
-Your plugin is now available to everyone who mounts this repository. Publishing to the CDT registry, which is how it reaches CDT-hosted instances, is a separate step done by maintainers, and we will tell you on the pull request when it happens.
+Your plugin is now available to everyone who mounts this repository, and a bot adds it to the plugin table in the root README a minute or so after the merge. Publishing to the CDT registry, which is how it reaches CDT-hosted instances, is a separate step done by maintainers, and we will tell you on the pull request when it happens.
 
 ---
 
 ## What reviewers look for
 
 - The rules above, starting with security and data
+- Content: open every file in `media/` and read the manifest's name and description, the README and the on-screen strings in every locale, not only English
 - Cleanup: every layer, source, listener, interval and portal is removed when the plugin, its layer or its dataset is turned off
 - Resilience: a failing feed shows a stale or unavailable state instead of breaking the viewer
 - Bundle size, because a plugin's whole bundle loads when it activates
@@ -204,7 +215,9 @@ Your plugin is now available to everyone who mounts this repository. Publishing 
 
 Set these once on `CollabDigitalTwins/plugins`:
 
-- **Branch protection on `main`:** require a pull request, one approving review, review from code owners, and the status checks **CI passed** and **CLA Assistant**. Dismiss stale approvals on new commits. Disallow force pushes. Allow squash merges only.
+- **Branch protection on `main`:** require a pull request, one approving review, review from code owners, approval of the most recent push, and the status checks **CI passed** and **CLA Assistant**. Dismiss stale approvals on new commits. Disallow force pushes and deletions. Allow squash merges only. Turn on **Do not allow bypassing the above settings**, except for the README bot's deploy key (see the next point).
+- **README bot:** `.github/workflows/readme.yml` pushes the regenerated plugin tables to `main` with a deploy key, because GitHub Actions can't be a bypass actor. Generate a key pair (`ssh-keygen -t ed25519 -N "" -f readme-bot`), add `readme-bot.pub` under **Deploy keys** with write access, store the private key as the Actions secret `README_DEPLOY_KEY`, delete both local files, and add **Deploy keys** (under **Others**) as the only bypass actor in the `main` ruleset. Keep this the repository's only write-access deploy key, since the bypass covers all of them. It only rewrites `README.md` from manifests and media that a maintainer has already approved, and workflow changes need a maintainer through CODEOWNERS. If you'd rather allow no bypass at all, the workflow fails without pushing, and `npm run readme` in the next maintainer pull request does the same job.
+- **Write access:** maintainers only. Contributors work from forks and never get write access, even trusted ones. Add them to CODEOWNERS for their plugin's folder instead. A maintainer is still required for its manifest, README and media.
 - **Actions → General:** require approval for all outside collaborators' workflow runs, and set the default workflow token to read-only.
 - **Code security:** turn on private vulnerability reporting, Dependabot alerts, secret scanning and push protection.
 - **CLA signatures branch:** create it once with `git push <this repo's remote> main:cla-signatures`, and keep it out of every branch protection rule and ruleset. Without it, the CLA check fails for everyone with `Branch cla-signatures not found`. The first run after that creates `signatures/version1/cla.json` and fails once by design, even for allowlisted maintainers; comment `recheck` and it passes.

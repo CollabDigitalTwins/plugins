@@ -4,3 +4,10 @@
 # Repository rules and CI change only with maintainer review, never a plugin owner alone.
 /.github/                           @CollabDigitalTwins/maintainers
 /scripts/                           @CollabDigitalTwins/maintainers
+
+# What the public sees (name, description, README, images and clips) always needs a maintainer. Keep these last: the last match wins.
+/README.md                          @CollabDigitalTwins/maintainers
+/assets/                            @CollabDigitalTwins/maintainers
+/plugins/**/manifest.json           @CollabDigitalTwins/maintainers
+/plugins/**/README.md               @CollabDigitalTwins/maintainers
+/plugins/**/media/                  @CollabDigitalTwins/maintainers

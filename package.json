@@ -7,10 +7,14 @@
   "scripts": {
     "build": "node scripts/buildAll.mjs",
     "validate": "node scripts/validatePlugins.mjs",
+    "readme": "node scripts/updateReadme.mjs",
     "test": "node --test \"scripts/*.test.mjs\"",
     "check": "npm test && npm run validate && npm run build && node scripts/validatePlugins.mjs --built"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
   }
 }
