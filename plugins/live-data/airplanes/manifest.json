@@ -6,6 +6,7 @@
   "description": "Live aircraft worldwide from the OpenSky Network, listed under Live Data in the Datasets menu: filter by country and altitude, follow a flight track, and show airports worldwide or per country, coloured by size, or find one by code.",
   "author": "Nico",
   "icon": "Plane",
+  "category": "live-data",
   "capabilities": [
     "map.tools",
     "map.layers",
