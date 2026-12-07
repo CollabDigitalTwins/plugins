@@ -42,11 +42,41 @@ The [plugin documentation](https://docs.collabdt.org/docs/plugins/overview) is t
 
 ## Plugins
 
-| Plugin | Category | What it does |
-|---|---|---|
-| [Wildfire Monitoring](plugins/live-data/wildfire-monitoring) | `live-data` | Active wildfires across Canada (CIFFC), with smoke, fire perimeter and Fire Weather Index overlays (ECCC, NRCan) |
+Plugins are grouped by category. Each category is a folder under `plugins/`.
 
-Add a row here when you add a plugin.
+### Live data
+
+Real-time feeds on the map: transit, flights, sensors and hazards.
+
+| Plugin | What it does |
+|---|---|
+| [Wildfire Monitoring](plugins/live-data/wildfire-monitoring) | Active wildfires across Canada (CIFFC), with smoke, fire perimeter and Fire Weather Index overlays (ECCC, NRCan) |
+
+### Planning
+
+City and asset data turned into evidence for decisions, from permits to what-if scenarios.
+
+_No plugins yet._
+
+### Simulations
+
+Scenarios played out on the twin: floods, outages, spills and emergencies.
+
+_No plugins yet._
+
+### Facility management
+
+Running buildings day to day: spaces, assets and maintenance.
+
+_No plugins yet._
+
+### Utilities
+
+General-purpose tools for the map and the BIM viewer.
+
+_No plugins yet._
+
+Add a row under the plugin's category when you add one.
 
 ---
 
@@ -72,6 +102,7 @@ plugins/                          (this repository)
 │   ├── utilities/                general-purpose viewer and map tools
 │   ├── facility-management/      operations, assets, space, maintenance
 │   ├── planning/                 city data turned into evidence for decisions
+│   ├── simulations/              scenarios played out on the twin
 │   └── demos/                    scripted scenarios for presentations
 └── .github/                      CI, CLA, templates, code owners
 ```

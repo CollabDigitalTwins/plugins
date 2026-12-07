@@ -1,0 +1,23 @@
+{
+  "name": "airplanes",
+  "version": "0.1.2",
+  "description": "Live aircraft worldwide from the OpenSky Network, listed under Live Data in the Datasets menu: filter by country and altitude, follow a flight track, and show airports worldwide or per country, coloured by size, or find one by code.",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@collabdt/plugin-kit": "^0.13.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19",
+    "@types/react-dom": "^19.3.0",
+    "maplibre-gl": "^5.24.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
