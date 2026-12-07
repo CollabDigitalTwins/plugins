@@ -10,7 +10,8 @@ describe('wrapName', () => {
   it('keeps short names on one line and wraps long ones at word breaks', () => {
     assert.deepEqual(wrapName('Airplanes'), ['Airplanes'])
     assert.deepEqual(wrapName('Wildfire Monitoring'), ['Wildfire', 'Monitoring'])
-    assert.deepEqual(wrapName('OC Transpo live transit'), ['OC Transpo', 'live transit'])
+    assert.deepEqual(wrapName('OC Transpo live transit'), ['OC Transpo', 'live', 'transit'])
+    assert.deepEqual(wrapName('Bus stop map'), ['Bus stop', 'map'])
   })
 })
 
@@ -44,5 +45,11 @@ describe('frameMaskSvg', () => {
 describe('placeholderSvg', () => {
   it('takes the size and corner of the requested shape', () => {
     assert.match(placeholderSvg('X', TILE_SHAPES.desktop), /width="320" height="200" rx="12"/)
+  })
+
+  it('is gray with a centered white square card, never the brand orange', () => {
+    const svg = placeholderSvg('X', TILE_SHAPES.desktop)
+    assert.match(svg, /<rect x="90" y="30" width="140" height="140" rx="4" fill="#fff"\/>/)
+    assert.ok(!/#d4673a|#c05520/i.test(svg))
   })
 })

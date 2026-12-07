@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { categoriesWithoutBlock, countBadge, existingDescriptions, renderGallery, renderReadme } from './updateReadme.mjs'
+import { categoriesWithoutBlock, countBadge, existingDescriptions, pickPreview, renderGallery, renderReadme } from './updateReadme.mjs'
 
 const block = (category, body) => `<!-- plugins:${category}:start -->\n${body}\n<!-- plugins:${category}:end -->`
 const plugin = (overrides = {}) => ({
@@ -79,5 +79,20 @@ describe('countBadge', () => {
   it('says how many plugins there are', () => {
     assert.match(countBadge(2), /badge\/plugins-2-.*alt="2 plugins"/)
     assert.match(countBadge(1), /alt="1 plugin"/)
+  })
+})
+
+describe('pickPreview', () => {
+  it('prefers a named preview over any other image', () => {
+    assert.equal(pickPreview(['poster.jpg', 'preview.png', 'preview.webp']), 'preview.webp')
+  })
+
+  it('falls back to the first other image when there is no named preview', () => {
+    assert.equal(pickPreview(['teaser.mp4', 'screenshot.PNG', 'map.jpg']), 'map.jpg')
+  })
+
+  it('returns nothing when media holds no image', () => {
+    assert.equal(pickPreview(['teaser.mp4']), undefined)
+    assert.equal(pickPreview([]), undefined)
   })
 })

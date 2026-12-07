@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2025 Collab Digital Twins
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -9,6 +9,7 @@ import { updateTiles } from './galleryTiles.mjs'
 import { findPlugins, REPO_ROOT, repoPath } from './pluginFiles.mjs'
 
 export const PREVIEW_FILES = ['preview.webp', 'preview.gif', 'preview.png', 'preview.jpg']
+const IMAGE_FILE = /\.(webp|gif|png|jpe?g|avif)$/i
 const README = join(REPO_ROOT, 'README.md')
 const GALLERY_COLUMNS = 4
 const DESKTOP_MEDIA = '(min-width: 768px)'
@@ -88,9 +89,15 @@ function replaceGallery(readme, plugins) {
   return readme.replace(COUNT_BADGE, () => countBadge(plugins.length)).replace(GALLERY_BLOCK, () => `<!-- plugins-gallery:start -->\n${renderGallery(plugins)}\n<!-- plugins-gallery:end -->`)
 }
 
+/** The named preview if there is one, else the first other image in `media/`, else nothing. */
+export function pickPreview(mediaFiles) {
+  return PREVIEW_FILES.find((file) => mediaFiles.includes(file)) ?? mediaFiles.filter((file) => IMAGE_FILE.test(file)).toSorted()[0]
+}
+
 function readPlugin(dir) {
   const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
-  const preview = PREVIEW_FILES.find((file) => existsSync(join(dir, 'media', file)))
+  const mediaDir = join(dir, 'media')
+  const preview = pickPreview(existsSync(mediaDir) ? readdirSync(mediaDir) : [])
   return {
     path: repoPath(dir),
     slug: manifest.slug,

@@ -14,9 +14,9 @@ export const TILE_SHAPES = {
 }
 const TILE_QUALITY = 45
 const TILE_VERSION = 2
-const LINE_LENGTH = 13
-const FONT_SIZE = 24
-const LINE_HEIGHT = 30
+const LINE_LENGTH = 10
+const FONT_SIZE = 18
+const LINE_HEIGHT = 22
 
 const escapeXml = (text) => String(text).replace(/[<>&"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
@@ -29,15 +29,16 @@ export function wrapName(name, lineLength = LINE_LENGTH) {
   }, [])
 }
 
-/** A rounded tile in CDT orange with the plugin's name, for plugins without a preview. */
+/** A muted gray tile with the plugin's name on a white card, for plugins without an image. */
 export function placeholderSvg(name, { width, height, corner } = TILE_SHAPES.mobile) {
   const lines = wrapName(name)
+  const card = Math.round(Math.min(width, height) * 0.7)
   const firstBaseline = height / 2 - ((lines.length - 1) * LINE_HEIGHT) / 2 + FONT_SIZE / 3
   const text = lines.map((line, index) => `<tspan x="50%" y="${firstBaseline + index * LINE_HEIGHT}">${escapeXml(line)}</tspan>`).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(name)}">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4673a"/><stop offset="1" stop-color="#c05520"/></linearGradient></defs>
-<rect width="${width}" height="${height}" rx="${corner}" fill="url(#g)"/>
-<text text-anchor="middle" font-family="Roboto, Segoe UI, Helvetica, Arial, sans-serif" font-size="${FONT_SIZE}" font-weight="700" fill="#fff">${text}</text>
+<rect width="${width}" height="${height}" rx="${corner}" fill="#d0d4d9"/>
+<rect x="${(width - card) / 2}" y="${(height - card) / 2}" width="${card}" height="${card}" rx="${Math.round(corner / 3)}" fill="#fff"/>
+<text text-anchor="middle" font-family="Roboto, Segoe UI, Helvetica, Arial, sans-serif" font-size="${FONT_SIZE}" font-weight="700" fill="#3c4148">${text}</text>
 </svg>
 `
 }
