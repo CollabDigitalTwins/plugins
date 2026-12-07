@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { placeholderSvg, tileName, wrapName } from './galleryTiles.mjs'
+import { frameMaskSvg, placeholderSvg, TILE_SHAPES, tileName, wrapName } from './galleryTiles.mjs'
 
 describe('wrapName', () => {
   it('keeps short names on one line and wraps long ones at word breaks', () => {
@@ -27,8 +27,22 @@ describe('placeholderSvg', () => {
 
 describe('tileName', () => {
   it('changes when the preview changes, so a cached tile is never reused', () => {
-    assert.match(tileName('airplanes', Buffer.from('a')), /^airplanes-[0-9a-f]{8}\.webp$/)
-    assert.notEqual(tileName('airplanes', Buffer.from('a')), tileName('airplanes', Buffer.from('b')))
-    assert.equal(tileName('airplanes', Buffer.from('a')), tileName('airplanes', Buffer.from('a')))
+    assert.match(tileName('airplanes', 'mobile', Buffer.from('a')), /^airplanes-mobile-[0-9a-f]{8}\.webp$/)
+    assert.notEqual(tileName('airplanes', 'mobile', Buffer.from('a')), tileName('airplanes', 'mobile', Buffer.from('b')))
+    assert.equal(tileName('airplanes', 'mobile', Buffer.from('a')), tileName('airplanes', 'mobile', Buffer.from('a')))
+  })
+})
+
+describe('frameMaskSvg', () => {
+  it('puts one rounded rect at the top of every frame', () => {
+    const svg = frameMaskSvg(TILE_SHAPES.desktop, 3)
+    assert.deepEqual([...svg.matchAll(/<rect y="(\d+)"/g)].map((match) => Number(match[1])), [0, 200, 400])
+    assert.match(svg, /height="600"/)
+  })
+})
+
+describe('placeholderSvg', () => {
+  it('takes the size and corner of the requested shape', () => {
+    assert.match(placeholderSvg('X', TILE_SHAPES.desktop), /width="320" height="200" rx="12"/)
   })
 })

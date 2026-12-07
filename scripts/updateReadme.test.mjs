@@ -57,11 +57,11 @@ describe('categoriesWithoutBlock', () => {
 })
 
 describe('renderGallery', () => {
-  const tile = (name, path) => plugin({ name, path, tile: `assets/gallery/${name}.svg` })
+  const tile = (name, path) => plugin({ name, path, tile: { mobile: `assets/gallery/${name}-mobile.svg`, desktop: `assets/gallery/${name}-desktop.svg` } })
 
   it('links every tile to its plugin folder, sorted by name', () => {
     const gallery = renderGallery([tile('Zed', 'plugins/utilities/zed'), tile('Alpha', 'plugins/live-data/alpha')])
-    assert.match(gallery, /<a href="plugins\/live-data\/alpha"><img src="assets\/gallery\/Alpha\.svg"/)
+    assert.match(gallery, /<a href="plugins\/live-data\/alpha"><picture><source media="\(min-width: 768px\)" srcset="assets\/gallery\/Alpha-desktop\.svg" \/><img src="assets\/gallery\/Alpha-mobile\.svg"/)
     assert.ok(gallery.indexOf('Alpha') < gallery.indexOf('Zed'))
   })
 
