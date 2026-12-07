@@ -12,7 +12,7 @@ body:
     id: category
     attributes:
       label: Category
-      options: [live-data, utilities, facility-management, planning, demos, new category (explain below)]
+      options: [live-data, utilities, facility-management, planning, simulations, demos, new category (explain below)]
     validations:
       required: true
   - type: input

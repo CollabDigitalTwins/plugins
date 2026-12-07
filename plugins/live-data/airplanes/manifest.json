@@ -1,0 +1,41 @@
+{
+  "slug": "airplanes",
+  "name": "Airplanes",
+  "version": "0.1.2",
+  "hostApi": 1,
+  "description": "Live aircraft worldwide from the OpenSky Network, listed under Live Data in the Datasets menu: filter by country and altitude, follow a flight track, and show airports worldwide or per country, coloured by size, or find one by code.",
+  "author": "Nico",
+  "icon": "Plane",
+  "capabilities": [
+    "map.tools",
+    "map.layers",
+    "map.datasets"
+  ],
+  "requiredPermissions": [
+    "Network: OpenSky Network through /api/plugins/airplanes/proxy",
+    "Network: auth.opensky-network.org, only when you add your own OpenSky API client",
+    "Network: airportsapi.com, directly from the browser, only while airport layers or the airport search are used"
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "messages": {
+    "en": {
+      "name": "Airplanes",
+      "description": "Live aircraft worldwide from the OpenSky Network, listed under Live Data in the Datasets menu: filter by country and altitude, follow a flight track, and show airports worldwide or per country, coloured by size, or find one by code.",
+      "title": "Airplanes"
+    },
+    "fr": {
+      "name": "Airplanes",
+      "description": "Live aircraft worldwide from the OpenSky Network, listed under Live Data in the Datasets menu: filter by country and altitude, follow a flight track, and show airports worldwide or per country, coloured by size, or find one by code.",
+      "title": "Airplanes"
+    },
+    "es": {
+      "name": "Airplanes",
+      "description": "Live aircraft worldwide from the OpenSky Network, listed under Live Data in the Datasets menu: filter by country and altitude, follow a flight track, and show airports worldwide or per country, coloured by size, or find one by code.",
+      "title": "Airplanes"
+    }
+  }
+}
