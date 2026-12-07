@@ -34,8 +34,8 @@
 <!-- plugins-gallery:start -->
 <table>
 <tr>
-<td align="center" width="25%"><a href="plugins/live-data/airplanes"><img src="assets/gallery/airplanes-dd4c033f.webp" width="160" alt="Airplanes" /></a><br /><sub><b>Airplanes</b></sub></td>
-<td align="center" width="25%"><a href="plugins/live-data/wildfire-monitoring"><img src="assets/gallery/wildfire-monitoring-58f1532b.webp" width="160" alt="Wildfire Monitoring" /></a><br /><sub><b>Wildfire Monitoring</b></sub></td>
+<td align="center" width="25%"><a href="plugins/live-data/airplanes"><picture><source media="(min-width: 768px)" srcset="assets/gallery/airplanes-desktop-dae5b9cf.webp" /><img src="assets/gallery/airplanes-mobile-f0e76f7e.webp" alt="Airplanes" /></picture></a><br /><sub><b>Airplanes</b></sub></td>
+<td align="center" width="25%"><a href="plugins/live-data/wildfire-monitoring"><picture><source media="(min-width: 768px)" srcset="assets/gallery/wildfire-monitoring-desktop-aaa8a8fc.webp" /><img src="assets/gallery/wildfire-monitoring-mobile-d2521a89.webp" alt="Wildfire Monitoring" /></picture></a><br /><sub><b>Wildfire Monitoring</b></sub></td>
 </tr>
 </table>
 <!-- plugins-gallery:end -->
@@ -103,7 +103,7 @@ General-purpose tools for the map and the BIM viewer.
 _No plugins yet._
 <!-- plugins:utilities:end -->
 
-The gallery at the top and these tables are written from each plugin's manifest after a merge to `main`, so you don't need to edit them. A plugin's preview is its `media/preview.webp` (see [Show your plugin](#show-your-plugin)), and a plugin without one gets a tile with its name. Maintainers can reword a description in its row, and the next update keeps the new wording.
+The gallery at the top and these tables are written from each plugin's manifest after a merge to `main`, so you don't need to edit them. A plugin's tile comes from its `media/preview.webp` (see [Show your plugin](#show-your-plugin)). If there is no preview, the first other image in `media/` is used, such as a screenshot. A plugin with no image gets a gray tile with its name. Maintainers can reword a description in its row, and the next update keeps the new wording.
 
 ---
 

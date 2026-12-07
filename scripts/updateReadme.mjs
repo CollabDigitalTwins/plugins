@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2025 Collab Digital Twins
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -9,9 +9,10 @@ import { updateTiles } from './galleryTiles.mjs'
 import { findPlugins, REPO_ROOT, repoPath } from './pluginFiles.mjs'
 
 export const PREVIEW_FILES = ['preview.webp', 'preview.gif', 'preview.png', 'preview.jpg']
+const IMAGE_FILE = /\.(webp|gif|png|jpe?g|avif)$/i
 const README = join(REPO_ROOT, 'README.md')
 const GALLERY_COLUMNS = 4
-const GALLERY_TILE_WIDTH = 160
+const DESKTOP_MEDIA = '(min-width: 768px)'
 const COUNT_BADGE = /<img src="https:\/\/img\.shields\.io\/badge\/plugins-\d+-[^"]*" alt="\d+ plugins?" \/>/
 const GALLERY_BLOCK = /<!-- plugins-gallery:start -->\n[\s\S]*?<!-- plugins-gallery:end -->/
 const PREVIEW_WIDTH = 240
@@ -66,10 +67,10 @@ export function categoriesWithoutBlock(readme, plugins) {
 
 function renderGalleryCell(plugin) {
   const name = escapeCell(plugin.name)
-  return `<td align="center" width="${100 / GALLERY_COLUMNS}%"><a href="${plugin.path}"><img src="${plugin.tile}" width="${GALLERY_TILE_WIDTH}" alt="${name}" /></a><br /><sub><b>${name}</b></sub></td>`
+  return `<td align="center" width="${100 / GALLERY_COLUMNS}%"><a href="${plugin.path}"><picture><source media="${DESKTOP_MEDIA}" srcset="${plugin.tile.desktop}" /><img src="${plugin.tile.mobile}" alt="${name}" /></picture></a><br /><sub><b>${name}</b></sub></td>`
 }
 
-/** A grid of every plugin's tile, each linking to its folder. */
+/** A grid of every plugin's tile, landscape on desktop and rounded square on mobile, each linking to its folder. */
 export function renderGallery(plugins) {
   const sorted = plugins.toSorted((a, b) => a.name.localeCompare(b.name))
   if (sorted.length === 0) return EMPTY
@@ -88,9 +89,15 @@ function replaceGallery(readme, plugins) {
   return readme.replace(COUNT_BADGE, () => countBadge(plugins.length)).replace(GALLERY_BLOCK, () => `<!-- plugins-gallery:start -->\n${renderGallery(plugins)}\n<!-- plugins-gallery:end -->`)
 }
 
+/** The named preview if there is one, else the first other image in `media/`, else nothing. */
+export function pickPreview(mediaFiles) {
+  return PREVIEW_FILES.find((file) => mediaFiles.includes(file)) ?? mediaFiles.filter((file) => IMAGE_FILE.test(file)).toSorted()[0]
+}
+
 function readPlugin(dir) {
   const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
-  const preview = PREVIEW_FILES.find((file) => existsSync(join(dir, 'media', file)))
+  const mediaDir = join(dir, 'media')
+  const preview = pickPreview(existsSync(mediaDir) ? readdirSync(mediaDir) : [])
   return {
     path: repoPath(dir),
     slug: manifest.slug,
